@@ -12,10 +12,11 @@ JDK 21이 필요하다. 이 PC에는 JDK 8·11도 있으므로 Java 버전 오�
 ./gradlew test --tests "*HealthControllerTest.healthReturnsUp"        # 테스트 메서드 하나
 ./gradlew spotlessCheck                                               # 포맷 검사
 ./gradlew spotlessApply                                               # 포맷 자동 정리
+./gradlew spotlessCheck test jacocoTestCoverageVerification            # CI와 같은 검사 (서비스 계층 LINE 70%, D-59)
 ./gradlew bootRun                                                     # 로컬 실행 (dev 프로필, 개발 DB 접속 필요)
 ```
 
-- 작업을 마치기 전에 `./gradlew spotlessCheck test`를 통과시킨다. 포맷은 google-java-format(2칸 들여쓰기)이며 손으로 맞추지 말고 `./gradlew spotlessApply`를 쓴다
+- 작업을 마치기 전에 `./gradlew spotlessCheck test jacocoTestCoverageVerification`을 통과시킨다. 커버리지 리포트는 `build/reports/jacoco/test/html`. 포맷은 google-java-format(2칸 들여쓰기)이며 손으로 맞추지 말고 `./gradlew spotlessApply`를 쓴다
 - Spotless의 google-java-format 버전은 지정하지 않는다 (Spotless 기본값 사용). 1.37.0을 지정하면 Spotless 8.9에서 `InvocationTargetException`으로 실패한다
 - `gradle/wrapper/gradle-wrapper.jar`는 커밋한다. 루트 `.gitignore`에서 이 예외 줄은 `*.jar`보다 뒤에 있어야 적용된다
 

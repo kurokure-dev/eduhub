@@ -143,7 +143,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           userRef.current = res.data;
           setUser(res.data);
         })
-        .catch((error: unknown) => {
+        .catch(() => {
           if (cancelled) return;
           // 401은 인터셉터가 처리했다. 그 밖의 오류면 다른 탭과 공유하는 토큰은 지우지 않고
           // 이 탭만 비로그인으로 둔다(user는 이미 null)
