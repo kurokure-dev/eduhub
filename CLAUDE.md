@@ -38,7 +38,7 @@ EduHub는 사내 교육과정 조회 및 수강 신청 시스템이다.
 - **중복 신청**: 같은 회차에 확정·대기 상태가 동시에 둘일 수 없지만, 취소 후 재신청은 된다(D-07). 같은 과정의 다른 회차는 동시에 신청할 수 있다(D-08)
 - **인증 (NFR-03)**: 사번 로그인 + HS256 JWT(D-42). 경로별 권한은 D-43, 현재 사용자는 `CurrentUser.from(Jwt)`로만 꺼낸다(D-44). 남의 신청은 404(D-45)
 - **CI (NFR-05)**: GitHub Actions `.github/workflows/ci.yml`(D-59). 백엔드는 `./gradlew spotlessCheck test jacocoTestCoverageVerification`(서비스 계층 LINE 70%), 프론트는 `npm ci && npm run lint && npm test && npm run build`. PR 전에 로컬에서 같은 명령을 통과시킨다
-- **아직 정하지 않은 것**: 배포 대상. 이 결정이 필요한 작업이면 먼저 사용자에게 묻는다
+- **배포 대상**: 스테이징은 개발 PC다(self-hosted 러너 `eduhub-staging`, 작업 스케줄러 `EduHubBackend`, `http://localhost:8081`, D-61). 운영 배포 대상은 아직 정하지 않았다. 이 결정이 필요한 작업이면 먼저 사용자에게 묻는다
 
 ## 개발 진행 절차 (기능 단위)
 1. 시작: /fr-start <요구사항ID> → 설계명세(docs/design/) → 개발자 승인 → 구현계획(docs/plans/) → 개발자 승인
