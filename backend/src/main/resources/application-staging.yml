@@ -1,0 +1,24 @@
+# 스테이징 프로필. 접속 정보는 환경 변수로만 받고 기본값을 두지 않는다 (NFR-03, NFR-06, D-60)
+# .env 파일은 읽지 않는다. 값이 없으면 기동에 실패한다
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      # NFR-06: 스키마는 Flyway만 바꾼다. Hibernate는 엔티티와 스키마가 맞는지 검사만 한다
+      ddl-auto: validate
+
+springdoc:
+  # NFR-04, D-60: 공유 환경에서는 API 문서(스펙·Swagger UI)를 공개하지 않는다
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    # NFR-06: 공유 환경 로그는 INFO
+    root: INFO
+    com.example.eduhub: INFO
