@@ -25,6 +25,9 @@ eduhub:
     ttl: 60m
     # NFR-03: 토큰 발급자. 검증 때 같은 값을 요구한다
     issuer: eduhub
+  # NFR-06, D-58: 화면 파일 폴더(jar 밖). 기본은 프로젝트 루트의 run/web (backend 폴더에서 실행할 때 ../run/web).
+  # 다른 곳을 쓰려면 환경 변수 EDUHUB_WEB_ROOT, 화면 서비스를 끄려면 EDUHUB_WEB_ROOT를 빈 값으로 둔다
+  web-root: ${EDUHUB_WEB_ROOT:../run/web}
 
 springdoc:
   # NFR-04: /api/** 경로의 API만 문서화한다

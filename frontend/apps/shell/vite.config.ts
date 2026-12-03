@@ -8,7 +8,12 @@ const singleton = { singleton: true };
 // /api 요청을 로컬 백엔드로 넘겨 CORS 설정 없이 개발한다 (NFR-03: 같은 출처 요청에만 토큰을 붙인다)
 const apiProxy = { '/api': 'http://localhost:8080' };
 
-export default defineConfig({
+// D-58: npm run build:deploy(--mode deploy)로 빌드하면 remote를 같은 주소의 /mfe/<앱>/ 에서 받는다.
+// 개발 서버·미리보기·일반 build는 지금처럼 각 remote의 개발 서버 주소를 쓴다
+const remoteEntry = (deploy: boolean, port: number, path: string) =>
+  deploy ? `/mfe/${path}/remoteEntry.js` : `http://localhost:${port}/remoteEntry.js`;
+
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     // 테스트에서는 remoteEntry를 불러오지 않는다. remote 화면은 테스트에서 vi.mock으로 대신한다
@@ -21,12 +26,12 @@ export default defineConfig({
               courseMfe: {
                 type: 'module',
                 name: 'courseMfe',
-                entry: 'http://localhost:3001/remoteEntry.js',
+                entry: remoteEntry(mode === 'deploy', 3001, 'course'),
               },
               enrollmentMfe: {
                 type: 'module',
                 name: 'enrollmentMfe',
-                entry: 'http://localhost:3002/remoteEntry.js',
+                entry: remoteEntry(mode === 'deploy', 3002, 'enrollment'),
               },
             },
             // NFR-03: @eduhub/api-client를 singleton으로 공유해야 토큰 저장소·axios 인스턴스가 하나다
@@ -59,4 +64,4 @@ export default defineConfig({
     // 병렬 실행에서 파일 첫 테스트는 MUI·jsdom 초기 로딩이 느려 기본 5초를 넘기기도 한다
     testTimeout: 15000,
   },
-});
+}));
