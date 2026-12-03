@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { isAxiosError } from 'axios';
 import { Alert, Box, Button, CircularProgress, TextField, Typography } from '@mui/material';
-import { useAuth } from './AuthContext';
+import { useAuth } from '../auth/AuthContext';
 
 // 로그인 뒤 돌아갈 곳: state.from의 pathname + search. 없거나 /login이면 /courses.
 // 오픈 리다이렉트를 막기 위해 앱 안의 경로(/로 시작하고 //로 시작하지 않으며 \가 없음)만 받는다

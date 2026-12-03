@@ -24,7 +24,6 @@ import {
 } from '@mui/material';
 import { useEffect, useState } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
-import { useAuth } from '../auth/AuthContext';
 import { AdminActionError, useAdminCourseActions } from '../hooks/useAdminCourseActions';
 import { useCourseDetail } from '../hooks/useCourseDetail';
 
@@ -54,10 +53,10 @@ export default function CourseFormPage() {
   const { courseId } = useParams();
   const editing = courseId !== undefined;
   const navigate = useNavigate();
-  const { initializing } = useAuth();
+  // 관리자 권한 확인은 shell의 RequireAuth와 서버(D-43)가 맡는다
   const { data, loading, notFound, error, refresh } = useCourseDetail(courseId, {
     admin: true,
-    enabled: !initializing && editing,
+    enabled: editing,
   });
   const { createCourse, updateCourse, closeCourse, createSession, updateSession, closeSession, pending } = useAdminCourseActions();
 
@@ -345,7 +344,7 @@ export default function CourseFormPage() {
 
   return (
     <Container maxWidth="md" sx={{ py: 4 }}>
-      {loading || initializing ? (
+      {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
           <CircularProgress />
         </Box>

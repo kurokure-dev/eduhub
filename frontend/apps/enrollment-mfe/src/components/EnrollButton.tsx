@@ -1,8 +1,7 @@
 import { Alert, Box, Button } from '@mui/material';
 import { useState } from 'react';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
-import { EnrollmentResponseStatusEnum } from '@eduhub/api-client';
-import { useAuth } from '../auth/AuthContext';
+import { EnrollmentResponseStatusEnum, tokenStore } from '@eduhub/api-client';
 import { EnrollError, useEnroll } from '../hooks/useEnroll';
 
 interface Props {
@@ -23,22 +22,15 @@ const ERROR_TEXT = {
 
 /** 회차 신청 버튼 (FR-06, D-28). 비로그인이면 로그인 링크, 결과는 버튼 아래 Alert로 보여 준다 */
 export default function EnrollButton({ sessionId, onEnrolled }: Props) {
-  const { user, initializing } = useAuth();
+  // remote라 shell의 인증 상태를 쓸 수 없어 저장된 토큰으로 로그인 여부를 본다 (NFR-03, NFR-07).
+  // 토큰이 만료됐으면 신청 요청의 401을 api-client 인터셉터가 처리해 shell이 로그인 화면으로 보낸다
+  const loggedIn = tokenStore.get() !== null;
   const location = useLocation();
   const { enroll, pending } = useEnroll();
   const [notice, setNotice] = useState<Notice>();
   const [done, setDone] = useState(false);
 
-  // 로그인 확인 중에는 로그인 링크를 띄우지 않는다 (NFR-03)
-  if (initializing) {
-    return (
-      <Button size="small" variant="outlined" disabled>
-        신청
-      </Button>
-    );
-  }
-
-  if (!user) {
+  if (!loggedIn) {
     return (
       <Button
         size="small"

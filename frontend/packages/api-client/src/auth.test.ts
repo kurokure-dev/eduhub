@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AxiosAdapter, InternalAxiosRequestConfig } from 'axios';
 import { AxiosError } from 'axios';
-import { http, tokenStore, UNAUTHORIZED_EVENT } from './http';
+import { http, tokenStore, UNAUTHORIZED_EVENT } from './auth';
 
 let recorded: InternalAxiosRequestConfig | undefined;
 

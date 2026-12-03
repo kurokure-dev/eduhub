@@ -1,31 +1,34 @@
 import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { UserResponse } from '@eduhub/api-client';
-import { useAuth } from '../auth/AuthContext';
+import { tokenStore, type UserResponse } from '@eduhub/api-client';
 import { useCourseDetail } from '../hooks/useCourseDetail';
 import CourseDetailPage from './CourseDetailPage';
 
 vi.mock('../hooks/useCourseDetail');
-vi.mock('../auth/AuthContext');
-// 신청 버튼 동작은 EnrollButton.test에서 확인한다
-vi.mock('../enrollment/EnrollButton', () => ({
-  default: ({ sessionId }: { sessionId: number }) => <button>신청 {sessionId}</button>,
-}));
 
 const mockedUseCourseDetail = vi.mocked(useCourseDetail);
-const mockedUseAuth = vi.mocked(useAuth);
 
+// 로그인 상태는 shell과 같은 저장소(tokenStore)에 둔다
 function loginAs(role: 'EMPLOYEE' | 'ADMIN' | null) {
-  const user: UserResponse | null = role ? { id: 1, employeeNo: 'X', name: '홍길동', role } : null;
-  mockedUseAuth.mockReturnValue({ user, initializing: false, expired: false, login: vi.fn(), logout: vi.fn() });
+  tokenStore.clear();
+  if (role) {
+    const user: UserResponse = { id: 1, employeeNo: 'X', name: '홍길동', role };
+    tokenStore.set('t', user);
+  }
 }
 
-function renderAt(path: string) {
+// 신청 버튼은 shell이 넣는다(신청 동작은 enrollment-mfe의 EnrollButton.test). 여기서는 칸이 채워지는지만 본다
+const renderSessionAction = (sessionId: number) => <button>신청 {sessionId}</button>;
+
+function renderAt(path: string, withAction = true) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+        <Route
+          path="/courses/:courseId"
+          element={<CourseDetailPage renderSessionAction={withAction ? renderSessionAction : undefined} />}
+        />
       </Routes>
     </MemoryRouter>,
   );
@@ -54,7 +57,7 @@ describe('CourseDetailPage', () => {
 
     renderAt('/courses/1');
 
-    expect(mockedUseCourseDetail).toHaveBeenCalledWith('1', { admin: false, enabled: true });
+    expect(mockedUseCourseDetail).toHaveBeenCalledWith('1', { admin: false });
     expect(screen.getByRole('heading', { name: 'Spring 입문' })).toBeInTheDocument();
     expect(screen.getByText('개발')).toBeInTheDocument();
     expect(screen.getByText('스프링 기초를 배운다')).toBeInTheDocument();
@@ -88,7 +91,7 @@ describe('CourseDetailPage', () => {
 
     renderAt('/courses/1');
 
-    expect(mockedUseCourseDetail).toHaveBeenCalledWith('1', { admin: true, enabled: true });
+    expect(mockedUseCourseDetail).toHaveBeenCalledWith('1', { admin: true });
     expect(screen.getByRole('link', { name: '과정 수정' })).toHaveAttribute('href', '/admin/courses/1/edit');
     const links = screen.getAllByRole('link', { name: '명단' });
     expect(links.map((l) => l.getAttribute('href'))).toEqual([
@@ -151,14 +154,12 @@ describe('CourseDetailPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('과정 정보를 불러오지 못했습니다');
   });
 
-  it('로그인 확인 중에는 로딩을 보이고 조회를 보류한다 (D-54)', () => {
-    mockedUseAuth.mockReturnValue({ user: null, initializing: true, expired: false, login: vi.fn(), logout: vi.fn() });
-    mockedUseCourseDetail.mockReturnValue({ ...base, loading: true });
+  it('renderSessionAction이 없으면 회차 행 끝 칸을 비워 둔다', () => {
+    mockedUseCourseDetail.mockReturnValue({ ...base, data: adminData });
 
-    renderAt('/courses/1');
+    renderAt('/courses/1', false);
 
-    expect(screen.getByRole('progressbar')).toBeInTheDocument();
-    expect(mockedUseCourseDetail).toHaveBeenLastCalledWith('1', { admin: false, enabled: false });
+    expect(screen.queryByRole('button', { name: /^신청/ })).not.toBeInTheDocument();
   });
 
   it('불러오는 중에는 로딩 표시를 보여 준다', () => {
