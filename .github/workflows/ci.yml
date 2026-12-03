@@ -1,0 +1,74 @@
+# NFR-05: PR과 main push마다 백엔드·프론트의 포맷·빌드·테스트·커버리지를 검사한다 (D-59)
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# 코드 읽기 권한만 준다
+permissions:
+  contents: read
+
+# 같은 브랜치(PR)에서 새로 push하면 진행 중인 이전 실행을 취소한다
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # Gradle 배포판·의존성 캐시
+      - uses: gradle/actions/setup-gradle@v6
+
+      # D-15, D-59: 테스트는 개발 DB에 직접 붙는다. 접속 정보는 저장소 시크릿으로 받는다
+      # D-40: 동시성 테스트(concurrency 태그)는 기본 test에서 빠지므로 여기서 돌지 않는다
+      - name: 포맷·테스트·커버리지 검사
+        run: ./gradlew spotlessCheck test jacocoTestCoverageVerification --console=plain
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          EDUHUB_JWT_SECRET: ${{ secrets.EDUHUB_JWT_SECRET }}
+
+      - name: 실패 시 테스트·커버리지 리포트 보관
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-reports
+          path: |
+            backend/build/reports/tests/test
+            backend/build/reports/jacoco/test
+          retention-days: 7
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

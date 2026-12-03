@@ -6,6 +6,17 @@
     "packages/*"
   ],
   "scripts": {
-    "generate:api": "npm run generate:api -w packages/api-client"
+    "generate:api": "npm run generate:api -w packages/api-client",
+    "lint": "eslint .",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.8",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.74.0"
   }
 }
