@@ -11,9 +11,13 @@ import {
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { isAxiosError } from 'axios';
-import type { UserResponse } from '@eduhub/api-client';
-import { authApi } from '../api/clients';
-import { TOKEN_KEY, tokenStore, UNAUTHORIZED_EVENT } from '../api/http';
+import {
+  authApi,
+  TOKEN_KEY,
+  tokenStore,
+  UNAUTHORIZED_EVENT,
+  type UserResponse,
+} from '@eduhub/api-client';
 
 // NFR-03, D-42: 로그인 상태(사용자, 만료 여부)를 앱 전체에 제공한다.
 // 화면 컴포넌트는 이 훅(useAuth)만 쓰고 API를 직접 부르지 않는다

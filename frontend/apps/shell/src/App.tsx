@@ -1,15 +1,31 @@
 import { AppBar, Button, Toolbar, Typography } from '@mui/material';
+import { lazy } from 'react';
 import { Link as RouterLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { UserResponseRoleEnum } from '@eduhub/api-client';
 import { useAuth } from './auth/AuthContext';
-import LoginPage from './auth/LoginPage';
 import RequireAuth from './auth/RequireAuth';
-import CourseDetailPage from './pages/CourseDetailPage';
-import MyEnrollmentsPage from './enrollment/MyEnrollmentsPage';
-import CourseListPage from './pages/CourseListPage';
-import AdminCourseListPage from './pages/AdminCourseListPage';
-import CourseFormPage from './pages/CourseFormPage';
-import RosterPage from './enrollment/RosterPage';
+import RemoteBoundary from './components/RemoteBoundary';
+import LoginPage from './pages/LoginPage';
+
+// NFR-07: 화면은 remote에서 처음 열 때 불러온다. 타입은 remotes.d.ts
+const CourseListPage = lazy(() =>
+  import('courseMfe/CourseListPage').then((m) => ({ default: m.CourseListPage })),
+);
+const CourseDetailPage = lazy(() => import('courseMfe/CourseDetailPage'));
+const CourseFormPage = lazy(() => import('courseMfe/CourseFormPage'));
+const AdminCourseListPage = lazy(() => import('courseMfe/AdminCourseListPage'));
+const EnrollButton = lazy(() => import('enrollmentMfe/EnrollButton'));
+const MyEnrollmentsPage = lazy(() => import('enrollmentMfe/MyEnrollmentsPage'));
+const RosterPage = lazy(() => import('enrollmentMfe/RosterPage'));
+
+// 과정 상세(course-mfe)의 회차 행에 신청 버튼(enrollment-mfe)을 넣는다. 신청하면 상세를 다시 불러온다
+function renderSessionAction(sessionId: number, onChanged: () => void) {
+  return (
+    <RemoteBoundary>
+      <EnrollButton sessionId={sessionId} onEnrolled={onChanged} />
+    </RemoteBoundary>
+  );
+}
 
 // NFR-03: 상단 바. 로그인 상태에 따라 메뉴와 로그인·로그아웃이 달라진다
 function TopBar() {
@@ -55,20 +71,36 @@ function TopBar() {
   );
 }
 
-/** course-mfe 화면 주소 (D-24). 라우터와 AuthProvider는 진입점(main.tsx)이나 테스트가 감싼다 */
+/** shell의 화면 주소 (D-24). 라우터와 AuthProvider는 진입점(main.tsx)이나 테스트가 감싼다 */
 export default function App() {
   return (
     <>
       <TopBar />
       <Routes>
-        <Route path="/courses" element={<CourseListPage />} />
-        <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+        <Route
+          path="/courses"
+          element={
+            <RemoteBoundary>
+              <CourseListPage />
+            </RemoteBoundary>
+          }
+        />
+        <Route
+          path="/courses/:courseId"
+          element={
+            <RemoteBoundary>
+              <CourseDetailPage renderSessionAction={renderSessionAction} />
+            </RemoteBoundary>
+          }
+        />
         <Route path="/login" element={<LoginPage />} />
         <Route
           path="/my/enrollments"
           element={
             <RequireAuth>
-              <MyEnrollmentsPage />
+              <RemoteBoundary>
+                <MyEnrollmentsPage />
+              </RemoteBoundary>
             </RequireAuth>
           }
         />
@@ -76,7 +108,9 @@ export default function App() {
           path="/admin/courses"
           element={
             <RequireAuth admin>
-              <AdminCourseListPage />
+              <RemoteBoundary>
+                <AdminCourseListPage />
+              </RemoteBoundary>
             </RequireAuth>
           }
         />
@@ -84,7 +118,9 @@ export default function App() {
           path="/admin/courses/new"
           element={
             <RequireAuth admin>
-              <CourseFormPage />
+              <RemoteBoundary>
+                <CourseFormPage />
+              </RemoteBoundary>
             </RequireAuth>
           }
         />
@@ -92,7 +128,9 @@ export default function App() {
           path="/admin/courses/:courseId/edit"
           element={
             <RequireAuth admin>
-              <CourseFormPage />
+              <RemoteBoundary>
+                <CourseFormPage />
+              </RemoteBoundary>
             </RequireAuth>
           }
         />
@@ -100,7 +138,9 @@ export default function App() {
           path="/admin/sessions/:sessionId/roster"
           element={
             <RequireAuth admin>
-              <RosterPage />
+              <RemoteBoundary>
+                <RosterPage />
+              </RemoteBoundary>
             </RequireAuth>
           }
         />

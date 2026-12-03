@@ -10,14 +10,16 @@ import {
   useLocation,
 } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { UserResponse } from '@eduhub/api-client';
-import { authApi } from '../api/clients';
-import { tokenStore, UNAUTHORIZED_EVENT } from '../api/http';
+import { authApi, tokenStore, UNAUTHORIZED_EVENT, type UserResponse } from '@eduhub/api-client';
+import LoginPage from '../pages/LoginPage';
 import { AuthProvider, useAuth } from './AuthContext';
-import LoginPage from './LoginPage';
 import RequireAuth from './RequireAuth';
 
-vi.mock('../api/clients', () => ({ authApi: { me: vi.fn(), login: vi.fn() } }));
+// 토큰 저장소·이벤트는 실제 것을 쓰고 서버 호출(authApi)만 가짜로 바꾼다
+vi.mock('@eduhub/api-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@eduhub/api-client')>()),
+  authApi: { me: vi.fn(), login: vi.fn() },
+}));
 
 const employee: UserResponse = { id: 1, employeeNo: 'DEV-E001', name: '홍길동', role: 'EMPLOYEE' };
 

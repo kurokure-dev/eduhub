@@ -1,5 +1,5 @@
 import axios, { AxiosHeaders, type AxiosRequestConfig } from 'axios';
-import { Configuration } from '@eduhub/api-client';
+import { Configuration } from './generated';
 
 // NFR-03, D-42: 로그인 응답의 HS256 JWT를 localStorage에 두고 모든 API 요청에 Bearer로 붙인다.
 // 생성 클라이언트는 이 파일의 axios 인스턴스(http)로만 요청한다.
