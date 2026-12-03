@@ -2,12 +2,10 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { UserResponse } from '@eduhub/api-client';
-import { useAuth } from '../auth/AuthContext';
+import { tokenStore, type UserResponse } from '@eduhub/api-client';
 import { EnrollError, useEnroll } from '../hooks/useEnroll';
 import EnrollButton from './EnrollButton';
 
-vi.mock('../auth/AuthContext');
 vi.mock('../hooks/useEnroll', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks/useEnroll')>()),
   useEnroll: vi.fn(),
@@ -15,8 +13,10 @@ vi.mock('../hooks/useEnroll', async (importOriginal) => ({
 
 const enroll = vi.fn();
 
+// 로그인 상태는 shell과 같은 저장소(tokenStore)에 둔다
 function setUser(user: UserResponse | null) {
-  vi.mocked(useAuth).mockReturnValue({ user, initializing: false, expired: false, login: vi.fn(), logout: vi.fn() });
+  tokenStore.clear();
+  if (user) tokenStore.set('t', user);
 }
 
 function renderButton(onEnrolled?: () => void) {
@@ -103,14 +103,6 @@ describe('EnrollButton (FR-06)', () => {
     await userEvent.click(screen.getByRole('link', { name: '로그인 후 신청' }));
 
     expect(screen.getByTestId('from')).toHaveTextContent('/courses/1');
-  });
-
-  it('로그인 확인 중에는 로그인 링크 대신 비활성 버튼을 보여 준다', () => {
-    vi.mocked(useAuth).mockReturnValue({ user: null, initializing: true, expired: false, login: vi.fn(), logout: vi.fn() });
-    renderButton();
-
-    expect(screen.queryByRole('link', { name: '로그인 후 신청' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '신청' })).toBeDisabled();
   });
 
   it('신청 중에는 버튼이 비활성이다', () => {

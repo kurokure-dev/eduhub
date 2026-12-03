@@ -2,12 +2,10 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAuth } from '../auth/AuthContext';
 import { AdminActionError, useAdminCourseActions } from '../hooks/useAdminCourseActions';
 import { useCourseDetail } from '../hooks/useCourseDetail';
 import CourseFormPage from './CourseFormPage';
 
-vi.mock('../auth/AuthContext');
 vi.mock('../hooks/useCourseDetail');
 vi.mock('../hooks/useAdminCourseActions', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks/useAdminCourseActions')>()),
@@ -86,13 +84,6 @@ describe('CourseFormPage', () => {
     actions.closeSession.mockReset();
     refresh.mockReset();
     refresh.mockResolvedValue(true);
-    vi.mocked(useAuth).mockReturnValue({
-      user: { id: 1, employeeNo: 'A', name: '관리자', role: 'ADMIN' },
-      initializing: false,
-      expired: false,
-      login: vi.fn(),
-      logout: vi.fn(),
-    });
     vi.mocked(useAdminCourseActions).mockReturnValue(actions);
     mockDetail();
   });

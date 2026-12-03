@@ -59,7 +59,7 @@ function toParams({ keyword, category, page, size }: ListQuery): URLSearchParams
 }
 
 /** 과정 목록 (FR-01). 서버 데이터는 훅으로만 가져오고, 검색 상태는 URL 쿼리에 둔다 (D-25) */
-export default function CourseListPage() {
+export function CourseListPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const query = readQuery(searchParams);
@@ -201,3 +201,6 @@ export default function CourseListPage() {
     </Container>
   );
 }
+
+// shell은 이름 있는 export를, 단독 실행·테스트는 default를 쓴다
+export default CourseListPage;

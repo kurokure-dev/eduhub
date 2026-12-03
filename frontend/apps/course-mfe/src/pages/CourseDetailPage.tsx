@@ -16,19 +16,26 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+import type { ReactNode } from 'react';
 import { Link as RouterLink, useParams } from 'react-router-dom';
-import { UserResponseRoleEnum } from '@eduhub/api-client';
-import { useAuth } from '../auth/AuthContext';
-import EnrollButton from '../enrollment/EnrollButton';
+import { tokenStore, UserResponseRoleEnum, type UserResponse } from '@eduhub/api-client';
 import { useCourseDetail } from '../hooks/useCourseDetail';
 
-/** 과정 상세와 회차, 신청 (FR-02, FR-06). 서버 데이터는 훅으로만 가져온다 */
-export default function CourseDetailPage() {
+export interface CourseDetailPageProps {
+  /**
+   * 모집 중인 회차 행 끝 칸 (NFR-07). shell이 enrollment-mfe의 신청 버튼을 넣는다.
+   * onChanged를 부르면 상세를 다시 불러온다. 없으면 칸을 비워 둔다
+   */
+  renderSessionAction?: (sessionId: number, onChanged: () => void) => ReactNode;
+}
+
+/** 과정 상세와 회차 (FR-02). 서버 데이터는 훅으로만 가져온다 */
+export default function CourseDetailPage({ renderSessionAction }: CourseDetailPageProps) {
   const { courseId } = useParams();
-  const { user, initializing } = useAuth();
-  // D-54: 관리자는 종료된 과정·회차도 보는 관리자 API를 쓴다
-  const admin = user?.role === UserResponseRoleEnum.Admin;
-  const { data, loading, notFound, error, refresh } = useCourseDetail(courseId, { admin, enabled: !initializing });
+  // D-54: 관리자는 종료된 과정·회차도 보는 관리자 API를 쓴다.
+  // remote라 shell의 인증 상태를 쓸 수 없어 저장된 사용자로 판단한다. 최종 권한은 서버가 판단한다(D-43)
+  const admin = tokenStore.getUser<UserResponse>()?.role === UserResponseRoleEnum.Admin;
+  const { data, loading, notFound, error, refresh } = useCourseDetail(courseId, { admin });
   const columns = admin ? 5 : 4;
 
   return (
@@ -38,7 +45,7 @@ export default function CourseDetailPage() {
         ← 과정 목록
       </Link>
 
-      {loading || initializing ? (
+      {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
           <CircularProgress />
         </Box>
@@ -106,12 +113,7 @@ export default function CourseDetailPage() {
                             // 마감된 회차는 신청할 수 없다 (D-11). 관리자에게만 마감 표시를 보여 준다
                             admin && session.closed ? <Chip label="마감" size="small" /> : null
                           ) : (
-                            <EnrollButton
-                              // 사용자가 바뀌면 이전 사용자의 결과 안내가 남지 않게 다시 만든다
-                              key={`${session.id}-${user?.employeeNo ?? ''}`}
-                              sessionId={session.id}
-                              onEnrolled={refresh}
-                            />
+                            renderSessionAction?.(session.id, refresh)
                           )}
                         </TableCell>
                         {admin && (
