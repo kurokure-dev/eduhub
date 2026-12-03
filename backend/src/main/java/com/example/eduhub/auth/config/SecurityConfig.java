@@ -47,6 +47,9 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers("/api/v1/admin/**")
                     .hasRole("ADMIN")
+                    // D-58: /api 밖(화면 파일: shell·remote)은 누구나 받는다. 보호는 /api에서 한다
+                    .requestMatchers(request -> !request.getRequestURI().startsWith("/api/"))
+                    .permitAll()
                     .anyRequest()
                     .authenticated())
         .oauth2ResourceServer(

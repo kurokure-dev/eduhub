@@ -8,7 +8,9 @@ const singleton = { singleton: true };
 // /api 요청을 로컬 백엔드로 넘겨 CORS 설정 없이 개발한다 (단독 실행용)
 const apiProxy = { '/api': 'http://localhost:8080' };
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // D-58: npm run build:deploy(--mode deploy)로 빌드하면 같은 주소의 /mfe/course/ 아래에서 서비스된다
+  base: mode === 'deploy' ? '/mfe/course/' : '/',
   plugins: [
     react(),
     // 테스트에서는 federation을 쓰지 않는다
@@ -47,4 +49,4 @@ export default defineConfig({
     strictPort: true,
     proxy: apiProxy,
   },
-});
+}));

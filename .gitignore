@@ -45,6 +45,10 @@ ehthumbs.db
 .env.*
 !.env.example
 
+# ===== 배포된 화면 파일 (D-58) =====
+# 프로젝트 루트의 run/web은 deploy-frontend 스크립트가 채운다. 저장소에 넣지 않는다
+/run/
+
 # ===== Claude Code =====
 # 개인 설정과 이 PC 전용 실행 설정은 커밋하지 않는다 (팀 공통 규칙은 .claude/settings.json)
 .claude/settings.local.json

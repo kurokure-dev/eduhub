@@ -61,3 +61,8 @@ spotless {
         removeUnusedImports()
     }
 }
+
+// D-58: 화면 파일은 jar 밖 화면 폴더(eduhub.web-root)에서 서비스한다. 실수로 jar에 들어가지 않게 막는다
+tasks.processResources {
+    exclude("static/**", "public/**")
+}
