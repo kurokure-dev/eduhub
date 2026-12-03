@@ -44,3 +44,4 @@ JDK 21이 필요하다. 이 PC에는 JDK 8·11도 있으므로 Java 버전 오�
 - `application.yml`: 공통. 기본 프로필이 `dev`라서 프로필 없이 실행하면 dev로 뜬다
 - `application-dev.yml`: DB 접속 정보를 `DB_URL`·`DB_USERNAME`·`DB_PASSWORD` 환경 변수로 받는다. 루트 `.env`를 `optional:file:../.env[.properties]`로 읽으므로 `backend/`에서 실행해야 한다
 - `src/test/resources/application-test.yml`: dev와 같은 `.env`로 개발 DB(SGY_EHUB)에 직접 연결한다 (D-15). `@DataJpaTest`에는 `@AutoConfigureTestDatabase(replace = NONE)`와 `@ActiveProfiles("test")`를 붙인다. 테스트는 롤백되지만, 새 마이그레이션은 테스트 실행만으로 개발 DB에 적용된다
+- `application-staging.yml`·`application-prod.yml`: `SPRING_PROFILES_ACTIVE=staging`·`prod`로 켠다. DB 접속 정보는 환경 변수로만 받고 기본값이 없으며 `.env`를 읽지 않는다. Swagger UI와 `/v3/api-docs`는 꺼지고 로그는 INFO다 (D-60). `ProfileConfigTest`가 이 규칙을 검사한다
